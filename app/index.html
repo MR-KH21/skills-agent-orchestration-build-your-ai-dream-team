@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A clear, at-a-glance view of Mona's team projects."
+    />
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      const requiredProjectFields = [
+        "name",
+        "owner",
+        "status",
+        "recentActivity",
+        "priority",
+        "summary",
+      ];
+
+      function createTextElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function classToken(value) {
+        return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+
+        const headingGroup = document.createElement("div");
+        headingGroup.className = "project-card__heading-group";
+        headingGroup.append(
+          createTextElement("h2", "project-card__title", project.name),
+          createTextElement("p", "project-card__owner", `Led by ${project.owner}`)
+        );
+
+        const status = createTextElement(
+          "span",
+          `status-badge status-badge--${classToken(project.status)}`,
+          project.status
+        );
+        header.append(headingGroup, status);
+
+        const summary = createTextElement(
+          "p",
+          "project-card__summary",
+          project.summary
+        );
+
+        const details = document.createElement("dl");
+        details.className = "project-card__details";
+
+        const activity = document.createElement("div");
+        activity.className = "project-card__detail";
+        activity.append(
+          createTextElement("dt", "project-card__label", "Recent activity"),
+          createTextElement("dd", "project-card__activity", project.recentActivity)
+        );
+
+        const priority = document.createElement("div");
+        priority.className = "project-card__detail project-card__detail--priority";
+        priority.append(
+          createTextElement("dt", "project-card__label", "Priority"),
+          createTextElement(
+            "dd",
+            `priority-badge priority-badge--${classToken(project.priority)}`,
+            project.priority
+          )
+        );
+
+        details.append(activity, priority);
+        card.append(header, summary, details);
+        return card;
+      }
+
+      async function loadProjects() {
+        const message = document.querySelector("#dashboard-message");
+        const grid = document.querySelector("#project-grid");
+
+        try {
+          const response = await fetch("./project-data.json", {
+            headers: { Accept: "application/json" },
+          });
+          if (!response.ok) {
+            throw new Error(`The project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error('Project data must contain a top-level "projects" array.');
+          }
+
+          data.projects.forEach((project, index) => {
+            if (
+              !project ||
+              typeof project !== "object" ||
+              requiredProjectFields.some(
+                (field) =>
+                  typeof project[field] !== "string" ||
+                  project[field].trim().length === 0
+              )
+            ) {
+              throw new Error(`Project ${index + 1} is missing a required text field.`);
+            }
+          });
+
+          if (data.projects.length === 0) {
+            message.textContent = "No projects are listed yet. Check back soon.";
+            message.classList.add("dashboard-message--empty");
+            return;
+          }
+
+          grid.replaceChildren(...data.projects.map(createProjectCard));
+          message.hidden = true;
+        } catch (error) {
+          message.textContent =
+            error instanceof Error
+              ? `Projects could not be loaded. ${error.message}`
+              : "Projects could not be loaded. Please try again later.";
+          message.classList.add("dashboard-message--error");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", loadProjects);
+    </script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div class="dashboard-header__copy">
+          <p class="dashboard-eyebrow">Mona's team · Portfolio overview</p>
+          <h1>Project Pulse</h1>
+          <p class="dashboard-intro">
+            A quick read on what's moving, who's leading, and where the team can
+            focus next.
+          </p>
+        </div>
+        <div class="dashboard-header__mark" aria-hidden="true">
+          <span class="pulse-dot"></span>
+          <span>Team snapshot</span>
+        </div>
+      </header>
+
+      <section class="project-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="section-eyebrow">The work in motion</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p class="section-note">Status, activity, and priority at a glance</p>
+        </div>
+
+        <p
+          id="dashboard-message"
+          class="dashboard-message"
+          role="status"
+          aria-live="polite"
+        >
+          Loading project updates…
+        </p>
+        <div id="project-grid" class="project-grid" aria-live="polite"></div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span class="footer-mark" aria-hidden="true">●</span>
+        <p>Small steps, steady momentum.</p>
+      </footer>
+    </main>
+  </body>
+</html>

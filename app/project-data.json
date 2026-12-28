@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Community Onboarding",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Reviewed the welcome flow with three new contributors.",
+      "priority": "High",
+      "summary": "Make the first contribution feel welcoming, clear, and easy to complete."
+    },
+    {
+      "name": "Docs Refresh",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "Published the updated setup guide for team feedback.",
+      "priority": "Medium",
+      "summary": "Bring essential project guidance together in a more approachable format."
+    },
+    {
+      "name": "Release Readiness",
+      "owner": "Sam Rivera",
+      "status": "At risk",
+      "recentActivity": "Flagged two open review items that need an owner this week.",
+      "priority": "High",
+      "summary": "Coordinate final checks and unblock the next team release."
+    },
+    {
+      "name": "Contributor Spotlight",
+      "owner": "Alex Morgan",
+      "status": "Planning",
+      "recentActivity": "Collected nominations for the next community story.",
+      "priority": "Low",
+      "summary": "Celebrate the people and small wins that keep the community moving."
+    }
+  ]
+}
